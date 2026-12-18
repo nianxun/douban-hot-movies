@@ -130,8 +130,9 @@ class MovieDetailView(QWidget):
 
         # 评分面板
         score_box = QFrame()
+        score_box.setObjectName("ScoreBox")
         score_box.setStyleSheet(
-            "background-color: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 10px;"
+            "QFrame#ScoreBox { background-color: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 10px; }"
         )
         score_layout = QHBoxLayout(score_box)
         score_layout.setContentsMargins(16, 12, 16, 12)
@@ -264,7 +265,9 @@ class MovieDetailView(QWidget):
         if detail.durations:
             meta_lines.append(f"<b>片长：</b>{' / '.join(detail.durations)}")
 
-        self.meta_label.setText("<br>".join(meta_lines))
+        self.meta_label.setText(
+            '<div style="line-height: 1.75;">' + "<br>".join(meta_lines) + "</div>"
+        )
         self.intro_label.setText(detail.intro or "暂无剧情简介。")
 
     def set_poster_bytes(self, movie_id: str, data: Optional[bytes]) -> None:

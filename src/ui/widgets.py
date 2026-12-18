@@ -5,6 +5,7 @@ from PySide6.QtGui import QColor, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (
     QDialog,
     QFrame,
+    QGraphicsDropShadowEffect,
     QGridLayout,
     QHBoxLayout,
     QLabel,
@@ -138,15 +139,21 @@ class MovieCard(QFrame):
 
     clicked = Signal(object)
 
-    POSTER_W = 172
-    POSTER_H = 240
+    POSTER_W = 176
+    POSTER_H = 246
 
     def __init__(self, movie: MovieSummary, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
         self.movie = movie
         self.setObjectName("MovieCard")
-        self.setFixedSize(192, 332)
+        self.setFixedSize(196, 338)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+        shadow = QGraphicsDropShadowEffect(self)
+        shadow.setBlurRadius(14)
+        shadow.setOffset(0, 3)
+        shadow.setColor(QColor(15, 23, 42, 18))
+        self.setGraphicsEffect(shadow)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(10, 10, 10, 10)
@@ -168,12 +175,14 @@ class MovieCard(QFrame):
         self.title_label.setObjectName("CardTitle")
         self.title_label.setWordWrap(False)
         fm = self.title_label.fontMetrics()
-        elided_title = fm.elidedText(movie.title, Qt.TextElideMode.ElideRight, 118)
+        elided_title = fm.elidedText(movie.title, Qt.TextElideMode.ElideRight, 134)
         self.title_label.setText(elided_title)
         self.title_label.setToolTip(movie.title)
         top_row.addWidget(self.title_label, 1)
 
-        score_badge = QLabel(movie.score_text)
+        badge_text = f"{movie.score:.1f}" if movie.score > 0 else "暂无"
+        score_badge = QLabel(badge_text)
+        score_badge.setToolTip(movie.score_text)
         if movie.score >= 7.5:
             score_badge.setObjectName("ScoreBadgeHigh")
         elif movie.score > 0:

@@ -15,7 +15,6 @@ from src.ui.styles import APP_QSS
 def main() -> int:
     app = QApplication(sys.argv)
     app.setApplicationName("DoubanHotMovies")
-    app.setDisplayName("豆瓣正在热映")
     app.setStyleSheet(APP_QSS)
 
     window = MainWindow()

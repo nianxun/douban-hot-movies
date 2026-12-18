@@ -7,6 +7,7 @@ from typing import Optional
 import requests
 from bs4 import BeautifulSoup
 
+from src.api.proxy_pool import ProxyPool
 from src.models.movie import City, MovieDetail, MovieSummary
 
 HOT_CITY_UIDS = [
@@ -76,9 +77,15 @@ def _safe_int(val: str | int | None, default: int = 0) -> int:
 class DoubanClient:
     """豆瓣电影数据客户端，负责热映列表、城市列表、电影详情及海报缓存。"""
 
-    def __init__(self, cache_dir: Optional[Path] = None, timeout: int = 12) -> None:
+    def __init__(
+        self,
+        cache_dir: Optional[Path] = None,
+        timeout: int = 12,
+        proxy_pool: Optional[ProxyPool] = None,
+    ) -> None:
         self.timeout = timeout
         self.session = requests.Session()
+        self.proxy_pool = proxy_pool or ProxyPool()
         base_cache = cache_dir or Path(
             os.getenv("LOCALAPPDATA") or tempfile.gettempdir()
         ) / "DoubanHotMovies" / "cache"
@@ -89,6 +96,26 @@ class DoubanClient:
         self._nowplaying_cache: dict[str, list[MovieSummary]] = {}
         self._detail_cache: dict[str, MovieDetail] = {}
 
+    def _request_with_proxy(self, url: str, headers: dict) -> requests.Response:
+        """按代理池轮换顺序发起 GET 请求，失败自动尝试下一个代理或直连。"""
+        candidates = self.proxy_pool.iter_candidates()
+        last_exc: Optional[Exception] = None
+        for proxy in candidates:
+            proxies = {"http": proxy, "https": proxy} if proxy else None
+            try:
+                resp = self.session.get(
+                    url, headers=headers, proxies=proxies, timeout=self.timeout
+                )
+                resp.raise_for_status()
+                self.proxy_pool.mark_used(proxy)
+                return resp
+            except Exception as exc:
+                last_exc = exc
+                continue
+        if last_exc:
+            raise last_exc
+        raise RuntimeError("网络请求失败")
+
     def get_nowplaying(
         self, city_uid: str = "beijing", force_refresh: bool = False
     ) -> tuple[list[MovieSummary], list[City]]:
@@ -97,8 +124,7 @@ class DoubanClient:
             return self._nowplaying_cache[city_uid], self._cities_cache
 
         url = f"https://movie.douban.com/cinema/nowplaying/{city_uid}/"
-        resp = self.session.get(url, headers=PC_HEADERS, timeout=self.timeout)
-        resp.raise_for_status()
+        resp = self._request_with_proxy(url, headers=PC_HEADERS)
 
         soup = BeautifulSoup(resp.text, "html.parser")
         cities = self._parse_cities(soup)
@@ -180,8 +206,7 @@ class DoubanClient:
 
         url = f"https://m.douban.com/rexxar/api/v2/movie/{movie_id}"
         try:
-            resp = self.session.get(url, headers=MOBILE_HEADERS, timeout=self.timeout)
-            resp.raise_for_status()
+            resp = self._request_with_proxy(url, headers=MOBILE_HEADERS)
             data = resp.json()
 
             rating = data.get("rating") or {}
@@ -267,8 +292,7 @@ class DoubanClient:
 
         for target_url in candidates:
             try:
-                resp = self.session.get(target_url, headers=MOBILE_HEADERS, timeout=self.timeout)
-                resp.raise_for_status()
+                resp = self._request_with_proxy(target_url, headers=MOBILE_HEADERS)
                 content_type = (resp.headers.get("Content-Type") or "").lower()
                 content = resp.content
                 if (

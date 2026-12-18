@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QPushButton,
     QScrollArea,
+    QSizePolicy,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
@@ -18,6 +19,7 @@ from PySide6.QtWidgets import (
 from src.api.douban import DEFAULT_CITIES, DoubanClient
 from src.models.movie import City, MovieDetail, MovieSummary
 from src.ui.detail_view import MovieDetailView
+from src.ui.dialogs import ExportExcelDialog, ProxySettingsDialog
 from src.ui.widgets import CityPickerDialog, FlowLayout, MovieCard
 from src.ui.workers import FunctionWorker
 
@@ -60,10 +62,16 @@ class MainWindow(QMainWindow):
         # 顶部导航栏
         header = QFrame()
         header.setObjectName("HeaderBar")
-        header.setFixedHeight(64)
+        header.setFixedHeight(66)
         header_layout = QHBoxLayout(header)
         header_layout.setContentsMargins(24, 0, 24, 0)
-        header_layout.setSpacing(12)
+        header_layout.setSpacing(10)
+
+        logo_badge = QLabel("豆")
+        logo_badge.setObjectName("LogoBadge")
+        logo_badge.setFixedSize(32, 32)
+        logo_badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        header_layout.addWidget(logo_badge)
 
         title_label = QLabel("豆瓣电影 · 正在热映")
         title_label.setObjectName("AppTitle")
@@ -71,11 +79,12 @@ class MainWindow(QMainWindow):
 
         self.status_badge = QLabel("准备就绪")
         self.status_badge.setObjectName("AppSubTitle")
-        header_layout.addWidget(self.status_badge)
+        self.status_badge.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        header_layout.addWidget(self.status_badge, 0, Qt.AlignmentFlag.AlignVCenter)
 
         header_layout.addStretch()
 
-        self.city_btn = QPushButton(f"📍 {self.current_city.name} ▾")
+        self.city_btn = QPushButton(f"城市：{self.current_city.name} ▾")
         self.city_btn.setObjectName("CityButton")
         self.city_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.city_btn.setToolTip("点击切换观影城市")
@@ -88,6 +97,20 @@ class MainWindow(QMainWindow):
         self.search_input.setClearButtonEnabled(True)
         self.search_input.textChanged.connect(self._on_search_changed)
         header_layout.addWidget(self.search_input)
+
+        self.proxy_btn = QPushButton("多 IP 代理")
+        self.proxy_btn.setObjectName("SecondaryButton")
+        self.proxy_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.proxy_btn.setToolTip("配置多 IP 代理轮换池")
+        self.proxy_btn.clicked.connect(self._open_proxy_settings)
+        header_layout.addWidget(self.proxy_btn)
+
+        self.export_btn = QPushButton("导出 Excel")
+        self.export_btn.setObjectName("SecondaryButton")
+        self.export_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.export_btn.setToolTip("勾选最多 5 个城市分 Sheet 导出 Excel")
+        self.export_btn.clicked.connect(self._open_export_dialog)
+        header_layout.addWidget(self.export_btn)
 
         self.refresh_btn = QPushButton("↻ 刷新")
         self.refresh_btn.setObjectName("PrimaryButton")
@@ -201,7 +224,7 @@ class MainWindow(QMainWindow):
                 matched = next((c for c in cities if c.uid == city_uid), None)
                 if matched:
                     self.current_city = matched
-                    self.city_btn.setText(f"📍 {matched.name} ▾")
+                    self.city_btn.setText(f"城市：{matched.name} ▾")
 
             self.all_movies = movies
             self._render_filtered_movies()
@@ -323,11 +346,32 @@ class MainWindow(QMainWindow):
             chosen = dialog.selected_city
             if chosen.uid != self.current_city.uid:
                 self.current_city = chosen
-                self.city_btn.setText(f"📍 {chosen.name} ▾")
+                self.city_btn.setText(f"城市：{chosen.name} ▾")
                 self.search_input.clear()
                 self.load_nowplaying(chosen.uid)
             elif self.stack.currentIndex() == 1:
                 self.stack.setCurrentIndex(0)
+
+    def _sync_proxy_button(self) -> None:
+        pool = self.client.proxy_pool
+        if pool.enabled and pool.proxies:
+            self.proxy_btn.setText(f"多 IP 代理 ({len(pool.proxies)})")
+            self.proxy_btn.setObjectName("ProxyActiveButton")
+        else:
+            self.proxy_btn.setText("多 IP 代理")
+            self.proxy_btn.setObjectName("SecondaryButton")
+        self.proxy_btn.style().unpolish(self.proxy_btn)
+        self.proxy_btn.style().polish(self.proxy_btn)
+
+    def _open_proxy_settings(self) -> None:
+        dialog = ProxySettingsDialog(self.client, self)
+        if dialog.exec():
+            self._sync_proxy_button()
+
+    def _open_export_dialog(self) -> None:
+        dialog = ExportExcelDialog(self.client, self.cities, self.current_city, self)
+        dialog.exec()
+        self._sync_proxy_button()
 
     def _open_movie_detail(self, movie: MovieSummary) -> None:
         self._detail_generation += 1

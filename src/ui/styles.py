@@ -1,6 +1,6 @@
 APP_QSS = """
 QMainWindow, QWidget#CentralWidget {
-    background-color: #F5F7FA;
+    background-color: #F3F5F8;
     color: #1F2937;
     font-family: "Microsoft YaHei UI", "Segoe UI", sans-serif;
 }
@@ -8,6 +8,14 @@ QMainWindow, QWidget#CentralWidget {
 QFrame#HeaderBar {
     background-color: #FFFFFF;
     border-bottom: 1px solid #E5E7EB;
+}
+
+QLabel#LogoBadge {
+    background-color: #00B51D;
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 800;
+    border-radius: 9px;
 }
 
 QLabel#AppTitle {
@@ -18,25 +26,25 @@ QLabel#AppTitle {
 
 QLabel#AppSubTitle {
     font-size: 12px;
-    color: #007722;
-    background-color: #ECFDF3;
-    border: 1px solid #BBF7D0;
-    border-radius: 10px;
-    padding: 2px 10px;
+    color: #047857;
+    background-color: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    border-radius: 11px;
+    padding: 3px 11px;
     font-weight: 600;
 }
 
 QPushButton#CityButton {
-    background-color: #F3F4F6;
+    background-color: #F9FAFB;
     border: 1px solid #D1D5DB;
     border-radius: 8px;
-    padding: 6px 14px;
+    padding: 6px 13px;
     font-size: 13px;
     font-weight: 600;
     color: #1F2937;
 }
 QPushButton#CityButton:hover {
-    background-color: #E5E7EB;
+    background-color: #F3F4F6;
     border-color: #9CA3AF;
 }
 
@@ -47,18 +55,18 @@ QLineEdit#SearchInput {
     padding: 6px 12px;
     font-size: 13px;
     color: #111827;
-    min-width: 240px;
+    min-width: 210px;
 }
 QLineEdit#SearchInput:focus {
     background-color: #FFFFFF;
-    border: 1px solid #00B51D;
+    border: 1.5px solid #00B51D;
 }
 
 QPushButton#PrimaryButton {
     background-color: #00B51D;
     border: none;
     border-radius: 8px;
-    padding: 7px 16px;
+    padding: 7px 15px;
     font-size: 13px;
     font-weight: 600;
     color: #FFFFFF;
@@ -74,7 +82,7 @@ QPushButton#SecondaryButton {
     background-color: #FFFFFF;
     border: 1px solid #D1D5DB;
     border-radius: 8px;
-    padding: 6px 14px;
+    padding: 6px 13px;
     font-size: 13px;
     font-weight: 500;
     color: #374151;
@@ -82,6 +90,19 @@ QPushButton#SecondaryButton {
 QPushButton#SecondaryButton:hover {
     background-color: #F3F4F6;
     border-color: #9CA3AF;
+}
+
+QPushButton#ProxyActiveButton {
+    background-color: #ECFDF5;
+    border: 1px solid #10B981;
+    border-radius: 8px;
+    padding: 6px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #047857;
+}
+QPushButton#ProxyActiveButton:hover {
+    background-color: #D1FAE5;
 }
 
 QScrollArea {
@@ -109,11 +130,11 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
 QFrame#MovieCard {
     background-color: #FFFFFF;
     border: 1px solid #E5E7EB;
-    border-radius: 12px;
+    border-radius: 13px;
 }
 QFrame#MovieCard:hover {
     border: 1.5px solid #00B51D;
-    background-color: #FCFFFC;
+    background-color: #FAFFFA;
 }
 
 QLabel#CardTitle {
@@ -137,7 +158,7 @@ QLabel#ScoreBadgeHigh {
 }
 
 QLabel#ScoreBadgeNormal {
-    background-color: #ECFDF3;
+    background-color: #ECFDF5;
     color: #047857;
     border-radius: 6px;
     padding: 2px 7px;
@@ -157,7 +178,7 @@ QLabel#ScoreBadgeEmpty {
 QFrame#DetailPanel {
     background-color: #FFFFFF;
     border: 1px solid #E5E7EB;
-    border-radius: 14px;
+    border-radius: 16px;
 }
 
 QLabel#DetailTitle {
@@ -180,6 +201,7 @@ QLabel#DetailScoreBig {
 QLabel#TagPill {
     background-color: #F3F4F6;
     color: #374151;
+    border: 1px solid #E5E7EB;
     border-radius: 12px;
     padding: 3px 10px;
     font-size: 12px;
@@ -193,7 +215,7 @@ QLabel#SectionHeading {
 
 QLabel#DetailIntro {
     font-size: 14px;
-    line-height: 1.7;
+    line-height: 1.75;
     color: #374151;
 }
 """
